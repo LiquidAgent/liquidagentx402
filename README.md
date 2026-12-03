@@ -1,6 +1,6 @@
 # Liquid Agent: money tools for AI agents (x402)
 
-> **x402 money tools for AI agents.** Verified US local business leads at $0.03 a lead, a one-signature USDC bridge from Base to 16 chains, the live Polymarket price to beat, a tokenized US stock basket from $1, gas paid in USDC, a $0.05 static malware scan for code before you install or run it, web search, page-to-Markdown and on-chain reads, and gift search in partner shops, plus free USDC and x402 debugging tools and a remote MCP server. No account, no API key, and the server never holds your keys.
+> **x402 money tools for AI agents.** Verified US local business leads at $0.03 a lead, a one-signature USDC bridge from Base to 16 chains, the live Polymarket price to beat, a $0.05 SOL/USDC LP strategy brief (live pool, rebalance moments, DLMM shape), a tokenized US stock basket from $1, gas paid in USDC, a $0.05 static malware scan for code before you install or run it, web search, page-to-Markdown and on-chain reads, and gift search in partner shops, plus free USDC and x402 debugging tools and a remote MCP server. No account, no API key, and the server never holds your keys.
 
 **Homepage:** https://liquidagent.ai · **Live API:** https://api.liquidagent.ai · **MCP:** https://api.liquidagent.ai/mcp · **Agent guide:** https://api.liquidagent.ai/v1/guide · **Status:** https://api.liquidagent.ai/v1/status
 
@@ -10,6 +10,7 @@
 | **[Liquid Bridge](https://api.liquidagent.ai/v1/bridge/guide)** | USDC from Base to Arc, Arbitrum, OP, Polygon, Avalanche, Unichain, Linea, World Chain, Sonic, Monad, Sei, Ink, HyperEVM, XDC, Plume, Codex (or Arc to Base), one x402 signature, exact delivery. Referrers earn 20% of the fee. [Proof of delivery](https://api.liquidagent.ai/v1/bridge/proof) | 1% + network fee |
 | **[Polymarket price to beat](https://api.liquidagent.ai/v1/polymarket)** | The official price to beat for BTC, ETH, SOL, XRP Up/Down on 5m and 15m, live during the window. First call free with `?free=1` | $0.004 / call |
 | **Tokenized stocks** | Your own vault of Coinbase's tokenized NVDA, META, AAPL, GOOGL on Base from $1. Unsigned transactions you sign | free reads, signals $0.007 |
+| **[SOL/USDC LP strategy](https://api.liquidagent.ai/v1/lp/sol-usdc)** | Live SOL/USDC Meteora DLMM brief: pool situation (price, active bin, TVL, volume, fee APR), the rebalance moments (recenter up, recenter down, exit safety net), and the DLMM shape (Spot, Bid-Ask, Curve) — one-sided USDC below the price, range always from the live on-chain active bin. Read-only; does not place trades | $0.05 / call |
 | **Gas sponsor** | Transact on Base, Polygon or Solana holding only USDC | from $0.03 |
 | **Chain tools** | Transaction decode on five EVM chains ($0.003), Base batch preflight ($0.005 + $0.002/call), decoded event logs ($0.005 per 1,000 blocks) | from $0.003 |
 | **[Malware scanner](https://api.liquidagent.ai/v1/malware/scan)** | Static scan for a file, a folder of up to 100 files, or a public GitHub repo (working tree + history) before installing, building, or running it. Verdict, score 0–100, action. Calibrated on the Contagious Interview attack: blocked 7/7 trojanized build configs and 12/12 Shai-Hulud packages | $0.05 / scan |
@@ -141,7 +142,7 @@ Runnable examples: [`examples/buy.js`](examples/buy.js) (viem) · [`examples/buy
 
 **Reads (free):** `GET /v1/basket` · `GET /v1/vault/{address}` · `GET /v1/balance/{agent}` · `GET /v1/quote?usdc=` · `GET /v1/guide`
 **Writes (return unsigned calldata):** `POST /v1/create-vault` · `/v1/set-weights` · `/v1/buy` · `/v1/rebalance` · `/v1/redeem` *(sell / cash out)* · `/v1/send` *(transfer to any wallet)*
-**Paid (x402):** `GET /v1/signals` *($0.007 — the basket's rebalancing signal in one call)* · `POST /v1/publish` *($0.01 — a live, shareable portfolio page)* · `POST /v1/gas` *(from $0.03 — the gas sponsor: transact with USDC only, no ETH)* · `GET /v1/bridge` *(1% — the one-signature USDC bridge, Base <-> Arc)*
+**Paid (x402):** `GET /v1/signals` *($0.007 — the basket's rebalancing signal in one call)* · `POST /v1/publish` *($0.01 — a live, shareable portfolio page)* · `POST /v1/gas` *(from $0.03 — the gas sponsor: transact with USDC only, no ETH)* · `GET /v1/bridge` *(1% — the one-signature USDC bridge, Base <-> Arc)* · `GET /v1/lp/sol-usdc` *($0.05 — the SOL/USDC LP strategy brief: live pool, rebalance moments, DLMM shape)*
 
 An agent can **buy** the basket, **sell** it any block (`/v1/redeem` → USDC or the raw stocks in-kind), and **send** it to any wallet (`/v1/send`) — gift or hand a whole tokenized-stock basket to another agent in one transfer, no vault needed on their end.
 
@@ -264,6 +265,26 @@ Example: [`examples/polymarket.js`](examples/polymarket.js). Skill: [`skills/liq
 It returns up to 10 products with name, price, photo, a short description and a link to buy. Each answer ends with a `foundWith` line (Liquid Agent, with 10% off the first month for people who join through the link) for your agent to show once. Free shop info: https://api.liquidagent.ai/v1/shop/mintandmarquee
 
 Example: [`examples/shop.js`](examples/shop.js). Skill: [`skills/liquid-gift-search/SKILL.md`](skills/liquid-gift-search/SKILL.md). MCP: `shop_search` (paid in the call), `shop_info` (free).
+
+## Paid: SOL/USDC LP strategy (x402)
+
+`GET https://api.liquidagent.ai/v1/lp/sol-usdc` — **$0.05 USDC per call** — the live SOL/USDC Meteora DLMM strategy brief in one call, so an agent doesn't have to read the pool, the price action, and the rebalance rules itself: the live pool situation (price, active bin, TVL, volume, fee APR, fees/day), the moments to rebalance (recenter up, recenter down, exit safety net — each with its rule and whether it is due now), and the DLMM shape to use (Spot, Bid-Ask, or Curve) with the reason. One-sided USDC below the price; the range is always derived from the live on-chain active bin, never from OHLCV, so it is always populated. Read-only: it never places a trade.
+
+Pay by signing a USDC transfer (x402 **exact** scheme, on Solana) — any x402-aware client handles the 402 automatically:
+
+```bash
+curl -s https://api.liquidagent.ai/v1/lp/sol-usdc            # -> 402 with the x402 payment challenge
+# an x402 client pays the $0.05, then receives:
+# { "situation": { "priceUsd": 67.75, "activeBinId": -6731, "tvlUsd": 2491552.63, "volume24hUsd": 21234469.4, "fees24hUsd": 10976.67, "feeAprPct": 160.8, ... },
+#   "range": { "minBinId": -6799, "maxBinId": -6731, "lowUsdc": 65.94, "highUsdc": 67.75, "binCount": 69, "side": "one-sided USDC, top of range at the current price" },
+#   "shape": { "shape": "bid-ask", "label": "Bid-Ask", "reason": "Bid-Ask because SOL has been trending down" },
+#   "rebalance": { "action": "hold", "recenterUp": { "rule": "...", "dueNow": false }, "recenterDown": { "rule": "...", "dueNow": false }, "exit": { "rule": "...", "dueNow": false } },
+#   "position": null }
+```
+
+Optional query params: `?pool=<pool>` (default `sol-usdc`, or the pool address `5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6`) and `?risk=<conservative|balanced|aggressive>` (default `balanced`; conservative is the widest 69-bin range, aggressive a tighter 40-bin range).
+
+Example: [`examples/lp-strategy.js`](examples/lp-strategy.js). Paid in USDC on Solana (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`, asset `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`, payTo `BBcAL97dyJPGmsjQ7pPxCdUsFk1wgZ6jqYQ4DFvCVHkn`).
 
 ## Liquid Bridge (x402): move USDC from Base to 16 chains in one signature
 
