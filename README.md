@@ -65,6 +65,12 @@ claude mcp add --transport http liquid-agent https://api.liquidagent.ai/mcp
 
 Plus 4 doc resources and 3 prompts (bridge USDC, earn referrals, buy the basket). Free to connect. Paid tools settle x402 inside the call; your agent signs with its own wallet. The server never signs or holds funds.
 
+### Try it on Glama
+
+[![LiquidAgent/liquidagentx402 MCP server](https://glama.ai/mcp/servers/LiquidAgent/liquidagentx402/badges/score.svg)](https://glama.ai/mcp/servers/LiquidAgent/liquidagentx402)
+
+Liquid Agent is listed on [Glama](https://glama.ai/mcp/servers/LiquidAgent/liquidagentx402). From the listing you can test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) and read its tools before connecting it to your agent.
+
 ## Discovery (machine-readable, self-hosted)
 
 | Doc | URL |
