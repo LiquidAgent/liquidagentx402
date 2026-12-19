@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.liquidagent.api/liquid-agent",
-  "title": "Liquid Agent",
-  "description": "x402 money tools: web search, on-chain reads, malware scans, API Doctor, leads, bridge, stocks, gas.",
+  "title": "Liquid Agent \u2014 Website Watcher, Malware Scanner and x402 Money Tools for AI Agents",
+  "description": "Website Watcher phishing check ($0.01) + malware scanner ($0.05) + x402 money tools for agents.",
+  "repository": {
+    "url": "https://github.com/LiquidAgent/liquidagentx402",
+    "source": "github"
+  },
   "version": "1.13.0",
   "websiteUrl": "https://api.liquidagent.ai/",
-  "repository": {
-    "source": "github",
-    "url": "https://github.com/LiquidAgent/liquidagentx402"
-  },
   "remotes": [
     {
       "type": "streamable-http",
@@ -16,6 +16,13 @@
     }
   ],
   "tools": [
+    "link_check",
+    "malware_scan",
+    "malware_scan_batch",
+    "malware_scan_repo",
+    "api_diagnose",
+    "api_test_spec",
+    "api_audit",
     "bridge_quote",
     "bridge_prepare_payment",
     "bridge_routes",
@@ -38,7 +45,6 @@
     "stocks_signals",
     "usdc_balances",
     "cctp_status",
-    "x402_check",
     "payment_readiness",
     "gas_sponsor_info",
     "shop_info",
@@ -52,13 +58,9 @@
     "gas_decode",
     "chain_logs",
     "leads_enrich",
-    "link_check",
     "web_search",
     "web_extract",
     "rpc_read",
-    "malware_scan",
-    "malware_scan_batch",
-    "malware_scan_repo",
     "liquid_guide"
   ]
 }
