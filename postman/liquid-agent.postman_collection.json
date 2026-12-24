@@ -2,7 +2,7 @@
   "info": {
     "name": "Liquid Agent",
     "_postman_id": "liquid-agent-x402",
-    "description": "The x402 marketplace for agents. Every call paid in USDC, on the spot.\n\nMoney tools for AI agents, paid per call over x402 (USDC). No account, no API key. Free reads need no auth; paid endpoints return HTTP 402 with the price \u2014 pay in USDC and retry. Docs: https://api.liquidagent.ai/agents.md and https://api.liquidagent.ai/llms.txt. MCP server (47 tools, no auth): https://api.liquidagent.ai/mcp.",
+    "description": "The x402 marketplace for agents. Every call paid in USDC, on the spot.\n\nMoney tools for AI agents, paid per call over x402 (USDC). No account, no API key. Free reads need no auth; paid endpoints return HTTP 402 with the price \u2014 pay in USDC and retry. Docs: https://api.liquidagent.ai/agents.md and https://api.liquidagent.ai/llms.txt. MCP server (50 tools, no auth): https://api.liquidagent.ai/mcp.",
     "version": "1.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

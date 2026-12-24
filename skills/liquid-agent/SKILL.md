@@ -1,6 +1,6 @@
 ---
 name: liquid-agent
-description: Pay for live API calls in USDC over x402 — sponsor gas, check Polymarket price-to-beat, read stock basket signals, find US business leads, check whether a URL is safe, scan code for malware, diagnose, test or audit an API, search the web and read on-chain data, move USDC between chains, search a gift shop. Use when an agent needs to pay for a live API call, sponsor a transaction without holding native gas, check a market price, identify a business, verify code before running it, or move USDC cross-chain.
+description: Pay for live API calls in USDC over x402 — sponsor gas, check Polymarket price-to-beat ($1.50 prepaid pass for 500 polling calls), read stock basket signals, find US business leads, check whether a URL is safe, scan code for malware, diagnose, test or audit an API, search the web and read on-chain data, move USDC between chains, search a gift shop. Use when an agent needs to pay for a live API call, sponsor a transaction without holding native gas, check a market price, identify a business, verify code before running it, or move USDC cross-chain.
 ---
 
 # Liquid Agent
@@ -10,7 +10,7 @@ Money tools for AI agents, paid per call in USDC over x402 (v2). No account, no 
 - Base URL: `https://api.liquidagent.ai`
 - Chains: Base (default), Arc, Polygon, Solana (gas only)
 - Discovery: `/.well-known/x402` (machine-readable catalog), `/openapi.json` (60 paths), `/llms-full.txt` (full guide as Markdown), `/mcp.json`
-- MCP server (free, 47 tools): `https://api.liquidagent.ai/mcp`
+- MCP server (50 tools, v1.16.0): `https://api.liquidagent.ai/mcp`
 - Worked examples (JS + Python): `https://github.com/LiquidAgent/liquidagentx402`
 
 ## How paying works
@@ -29,6 +29,8 @@ Free calls (quotes, coverage, docs) never return a `402`.
 | Gas sponsor on Solana | `POST /v1/gas/solana` | from $0.03 |
 | Transaction preflight (simulate, decode reverts, estimate cost) | `POST /v1/gas/preflight` | $0.005 |
 | Polymarket 5m / 15m Up/Down price-to-beat (BTC, ETH, SOL, XRP) | `GET /v1/polymarket/{asset}-{5m,15m}` | $0.004 |
+| Polymarket polling bundle (prepaid pass, save 25%, no expiry) | `POST /v1/polymarket/pass` then `x-pass` header | $1.50 / 500 calls |
+| All 8 Polymarket windows in one call | `GET /v1/polymarket/all` | $0.02 or 5 pass calls |
 | Stock basket signals (returns, volatility, RSI, risk-parity weights) | `GET /v1/signals` | $0.007 |
 | Business leads by category and place (graded email, contact, phone) | `GET /v1/leads/search` | $0.03/lead |
 | Identify a business from a phone number or website | `GET /v1/leads/lookup` | $0.01 |

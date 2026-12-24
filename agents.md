@@ -1,20 +1,20 @@
 ---
 name: liquid-agent-setup
-description: Connect an AI agent to Liquid Agent via MCP or x402 and run a first live paid query.
+description: Connect an AI agent to Liquid Agent via MCP or x402. Heroes: pay gas in USDC with no ETH, and the Polymarket price to beat with a $1.50 prepaid pass for 500 polling calls.
 ---
 
 # Connect to Liquid Agent
 
 Help the user connect to Liquid Agent and get one live paid query working.
 
-Liquid Agent is money tools for AI agents over x402: a malware scanner, an API Doctor, a gas sponsor, a website watcher, web search / page extraction / on-chain reads, trading signals, and a one-signature USDC bridge to 16 chains. Base URL: https://api.liquidagent.ai. There is no account, no API key, no allowlist. Every paid call is priced in USDC and settled per request over x402 (CDP facilitator) on Base, Polygon, or Arc. Many tools are free; paid tools cost $0.002–$5.00 per call.
+Liquid Agent is money tools for AI agents over x402. Most-paid jobs first: a gas sponsor (pay gas in USDC, no ETH needed), the Polymarket price to beat (polling bundle: prepaid pass $1.50 for 500 calls, save 25%), Agent Preflight, a website watcher, a malware scanner, an API Doctor, web search / page extraction / on-chain reads, trading signals, and a one-signature USDC bridge to 16 chains. Base URL: https://api.liquidagent.ai. There is no account, no API key, no allowlist. Every paid call is priced in USDC and settled per request over x402 (CDP facilitator) on Base, Polygon, or Arc. Many tools are free; paid tools cost $0.002–$5.00 per call.
 
 There is no CLI. Every surface exposes the same tools, packaged differently.
 
 Hosted MCP (recommended, fastest path — nothing to install):
 
 - Server: https://api.liquidagent.ai/mcp
-- Version 1.13.0, 47 tools. Works with Claude Code, Codex, Cursor, VS Code, Gemini CLI, Claude Desktop, and OpenClaw.
+- Version 1.16.0, 50 tools. Works with Claude Code, Codex, Cursor, VS Code, Gemini CLI, Claude Desktop, and OpenClaw.
 - No auth, no sign-in. Tools that are paid settle per call over x402 inside the tool call; free tools cost nothing.
 
 x402 (pay per request, no account, no key):
@@ -35,21 +35,21 @@ Once you know which path:
 1. Walk them through connecting (commands below).
 2. Most MCP clients only load servers at startup. After adding the server they may need to restart the client or open a new chat before tools appear. Tell them if that's needed and wait for them to do it before continuing.
 3. Once connected, run one real query end to end so they see it work. Suggested first calls:
-   - Scan a small file's text for malware (POST /v1/malware/scan, $0.05)
-   - Diagnose a public API endpoint that is failing (POST /v1/api/diagnose, $0.50)
+   - Get the live Polymarket price to beat (polymarket_price_to_beat, $0.004). Polling every window? Buy the bundle instead: polymarket_pass, $1.50 for 500 calls, save 25%, no expiry
+   - Check whether a wallet can pay an x402 quote (payment_readiness)
    - Check one URL for phishing / typosquat / scam (POST /v1/link/check/agent, quick $0.01)
 
 ## The flagship jobs
 
-Lead with these. Do not lead with the full 53-endpoint catalog.
+Lead with these. Do not lead with the full catalog.
 
-1. **Malware scanner** — POST /v1/malware/scan, $0.05. One file's text in, verdict `clean` / `suspicious` / `dangerous`, a 0–100 score, action `allow` / `review` / `block`, and the traits found. Calibrated on 55,171 clean files and real attack samples. Also POST /v1/malware/scan-batch (many files) and POST /v1/malware/scan-repo (a whole repo). Scan code *before* you install, build, or run it.
-2. **API Doctor** — POST /v1/api/diagnose, $0.50. Actually call a public endpoint, classify the failure, and return a working example request. POST /v1/api/test-spec, $2.00. POST /v1/api/audit, $5.00. Public endpoints only; credentials are rejected.
-3. **Gas sponsor** — POST /v1/gas, from $0.03. Pay a transfer's execution fee in USDC so an agent with no ETH can transact on Base.
+1. **Gas sponsor** — POST /v1/gas, from $0.03. Pay a transaction's gas in USDC so an agent with no ETH can transact on Base or Polygon (Solana lane too). ERC-4337 paymaster, ERC-7677 standard.
+2. **Polymarket price to beat** — GET /v1/polymarket/{btc|eth|sol|xrp}-{5m|15m}, $0.004. The official price to beat, live Chainlink price, distance, seconds left. Polling? Bundle up: POST /v1/polymarket/pass, $1.50 for 500 calls ($0.003/call, save 25% vs $2.00, no expiry), then poll with header `x-pass: <token>`. All 8 windows in one call: GET /v1/polymarket/all, $0.02 (vs $0.032) or 5 pass calls. In MCP: `polymarket_pass` and `polymarket_all`.
+3. **Agent Preflight** — POST /v1/preflight, $0.02. One allow/caution/block verdict before your agent clicks a link, installs code, or pays an x402 quote.
 4. **Website Watcher** — POST /v1/link/check/agent, quick $0.01 / full $0.05. One URL in, verdict plus evidence. Check a link before you click it.
-5. **Web search / extract / rpc** — GET /v1/search, $0.005. GET /v1/extract, $0.002 (page to Markdown). GET /v1/rpc, $0.002 (on-chain read on Base or Arc, flat).
-6. **Basket Signals** — GET /v1/signals, $0.007.
-7. **Bridge** — GET /v1/bridge. One-signature USDC bridge from Base to 16 chains (Arc, Arbitrum, OP Mainnet, Polygon, Avalanche, Unichain, Linea, World Chain, Sonic, Monad, Sei, Ink, HyperEVM, XDC, Plume, Codex), exact delivery, all fees included.
+5. **Malware scanner** — POST /v1/malware/scan, $0.05. Verdict `clean` / `suspicious` / `dangerous`, score, action. Also scan-batch and scan-repo. Scan code before you install, build, or run it.
+6. **Web search / extract / rpc** — GET /v1/search $0.005, GET /v1/extract $0.002, GET /v1/rpc $0.002.
+7. **Bridge** — GET /v1/bridge. One-signature USDC bridge from Base to 16 chains, exact delivery, all fees included.
 
 Never charge for a miss: the scanner and the Doctor use compute-before-settle. No payment is taken if the input is invalid or the job cannot run. If a call fails before the work is done, you are not charged for it.
 

@@ -1,6 +1,6 @@
 # Liquid Agent — Agent Playbook
 
-> Money tools for AI agents, paid per call over x402. No account, no API key, no allowlist. Scan code before you run it, diagnose a broken API, sponsor gas, check a URL, search the web, read a chain, move USDC. Every paid endpoint returns HTTP 402 with its price; you pay in USDC and retry. If a job below does not match your task, stop — do not guess an endpoint.
+> Pay gas in USDC and get the official Polymarket price to beat, plus security checks and money tools for AI agents, paid per call over x402. No account, no API key, no allowlist. Sponsor gas (no ETH needed), read the Polymarket price to beat, scan code before you run it, check a URL, diagnose a broken API, search the web, read a chain, move USDC. Every paid endpoint returns HTTP 402 with its price; you pay in USDC and retry. If a job below does not match your task, stop — do not guess an endpoint.
 
 ## How payment works (x402)
 
@@ -9,7 +9,7 @@ All paid endpoints use x402 v2. Call the endpoint with no payment and you get HT
 - Pay in USDC on **Base** (eip155:8453), **Polygon** (eip155:137), or **Arc** (eip155:5042). The 402 tells you which networks each endpoint accepts.
 - **No account, no API key.** Your wallet is your identity.
 - **Never charge for a miss.** The scanner and the API Doctor use compute-before-settle: the work runs first, and you are only charged when there is a real result. A scan that finds nothing billable, a lookup with no match, and an empty answer are free. Each endpoint below says exactly when it is free.
-- Prefer the **MCP server** if your client supports it: `https://api.liquidagent.ai/mcp` (v1.13.0, 47 tools, Streamable HTTP). The same paid tools run inside the tool call over x402 — no separate payment step. Server card: `https://api.liquidagent.ai/.well-known/mcp/server.json`.
+- Prefer the **MCP server** if your client supports it: `https://api.liquidagent.ai/mcp` (v1.16.0, 50 tools, Streamable HTTP). The same paid tools run inside the tool call over x402 — no separate payment step. Server card: `https://api.liquidagent.ai/.well-known/mcp/server.json`.
 
 ## Base URL
 
@@ -17,11 +17,11 @@ All paid endpoints use x402 v2. Call the endpoint with no payment and you get HT
 https://api.liquidagent.ai
 ```
 
-All endpoints below are relative to this base URL. Full machine-readable spec: `https://api.liquidagent.ai/openapi.json` (60 paths). x402 discovery manifest: `https://api.liquidagent.ai/.well-known/x402`.
+All endpoints below are relative to this base URL. Full machine-readable spec: `https://api.liquidagent.ai/openapi.json` (68 paths, 40 paid operations over x402). x402 discovery manifest: `https://api.liquidagent.ai/.well-known/x402`.
 
 ## Agent Workflow (Progressive)
 
-1. **Pick the job** below that matches the task. Start with Job 1 or Job 2 — they are the reason most agents call us.
+1. **Pick the job** below that matches the task. Most paid calls are Job 3 (sponsor gas) and Job 8 (Polymarket price to beat). Copy-paste code that pays any job: `https://api.liquidagent.ai/v1/quickstart`.
 2. **Call the endpoint.** Your first call returns 402 with the price and payTo. That is normal, not an error.
 3. **Pay and retry.** Sign the USDC payment (or let your x402 client do it) and re-send the same request.
 4. **Read the verdict, act on it, report the evidence.** Every response below is a verdict plus the facts behind it. Return the verdict and the top findings to your user; do not just say "done."
@@ -181,7 +181,7 @@ Audit a full OpenAPI spec. Everything in test-spec, plus auth diagnostics, full 
 **When:** a wallet needs to make a transfer but has no native token for gas. You pay the execution fee in USDC over x402; the transfer goes through without the wallet holding ETH, POL, or SOL.
 
 **Workflow:**
-1. GET `/v1/gas` (free) for the current rules, chains, and the sponsor address.
+1. GET `/v1/gas?docs=1` (free) for the current rules, chains, and the sponsor address. A bare GET `/v1/gas` returns the 402 floor quote (that is how x402 indexers recognise the paid resource).
 2. POST the unsigned operation to `/v1/gas`. The 402 is the quote.
 3. Pay the quote, sign the returned typed data, and POST the signed operation back to the same URL. We dry-run and submit it.
 
@@ -204,7 +204,7 @@ Example request (plain EOA):
 
 ## POST /v1/gas/solana — from $0.03 per transaction
 
-Solana gas sponsorship. POST `{transaction}` with our sponsor as fee payer; pay from $0.03 in Solana USDC and get it back co-signed. GET the same URL (free) for the sponsor address and rules.
+Solana gas sponsorship. POST `{transaction}` with our sponsor as fee payer; pay from $0.03 in Solana USDC and get it back co-signed. GET `/v1/gas/solana?docs=1` (free) for the sponsor address and rules; a bare GET returns the 402 floor quote.
 
 **Gotchas:** the paymaster is not staked yet, so POST the signed operation back here instead of to a public bundler. Standard ERC-7677 JSON-RPC is supported (`pm_getPaymasterStubData` free, `pm_getPaymasterData` paid; the 402 rides inside the JSON-RPC response).
 
@@ -229,7 +229,7 @@ Example request:
 ```
 
 - `url` (required) — the URL to check.
-- `quick` (optional, default `false`) — `true` for the $0.01 quick check, `false` for the $0.05 full check.
+- `quick` (optional, default `true`) — `true` (or omitted) for the $0.01 quick check, `false` for the $0.05 full check.
 
 Example response:
 
@@ -251,7 +251,7 @@ Example response:
 
 **Quick vs full:** quick ($0.01) covers lookalike/typosquat detection, the in-house IOC list, page content and brand checks, and page-script malware patterns. Full ($0.05) adds DNS and SSL, domain age (direct WHOIS), brand impersonation, wallet extraction, redirect chain, and forms/JS behavior.
 
-**Free:** repeat scans of the same URL within 1 hour return the cached result free. `unknown` stays unknown — a check that cannot reach the URL is not a pass.
+**Fast:** repeat scans of the same URL within 1 hour return the cached result fast (each check is still paid). `unknown` stays unknown — a check that cannot reach the URL is not a pass.
 
 ---
 
@@ -369,14 +369,17 @@ Everything above is the job. The rest of the API, one line each:
 - POST /v1/leads/enrich — $0.01 per input that finds a business. Misses are free.
 - Free: `/v1/leads` (coverage, params), `/v1/leads/categories`, `/v1/leads/count`.
 
-**Markets and shops:**
+**Markets, LP strategy and shops:**
+- GET /v1/lp/sol-usdc — $0.05 USDC on Solana per call. SOL/USDC LP strategy brief: live pool situation, rebalance moments (recenter up/down, exit), DLMM shape (Spot/Bid-Ask/Curve) for one-sided USDC. Optional `?risk=conservative|balanced|aggressive` (default balanced). Pay the exact 50000 atomic units in the 402 (fee payer in `accepts[0].extra.feePayer`) via PAYMENT-SIGNATURE. Read-only; does not place trades.
 - GET /v1/polymarket/<asset>-<5m|15m> (btc, eth, sol, xrp) — $0.004 per call. The official price to beat. First call free with `?free=1`.
+- POST /v1/polymarket/pass — **polling bundle: $1.50 for 500 calls** ($0.003/call, save 25% vs $2.00). Buy once over x402, poll with `x-pass` header, no expiry. Balance: GET /v1/polymarket/pass/balance with x-pass header (never consumes a call).
+- GET /v1/polymarket/all — all 8 windows in one call, $0.02 (vs $0.032 separate) or 5 pass calls.
 - GET /v1/shop/mintandmarquee/search — $0.001 per call. Gift and collectible search in a partner shop.
 
 **Free debugging and status:**
-- POST /v1/gas/decode — free. Decode a 402, verify a signed payment.
+- POST /v1/gas/decode — $0.003 per completed decode. Decode an EVM transaction and its event logs with a caller-supplied ABI. (Decoding a 402 challenge itself is free via the MCP `x402_check` tool.)
 - GET /v1/status — free. Self-measured uptime, schema validity, latency.
-- GET /v1/gas — free. Gas sponsor rules, chains, sponsor address.
+- GET /v1/gas?docs=1 — free. Gas sponsor rules, chains, sponsor address. Bare GET /v1/gas returns the 402 floor quote.
 
 ---
 
@@ -390,6 +393,71 @@ Everything above is the job. The rest of the API, one line each:
 - Bridge guide: `https://api.liquidagent.ai/v1/bridge/llms.txt`
 - Stock basket guide: `https://api.liquidagent.ai/v1/guide`
 - Code examples (GitHub): `https://github.com/LiquidAgent/liquidagentx402`
+- Copy-paste client (Node, pays any endpoint): `https://api.liquidagent.ai/v1/quickstart`
+- Answers (one question per page): `https://api.liquidagent.ai/answers`
+- Setup per AI tool (Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, Codex, LangChain, OpenAI Agents SDK): `https://api.liquidagent.ai/integrations`
+
+# Job 8 — Polymarket price to beat (crypto Up/Down, 5m and 15m)
+
+**When:** you trade or report on Polymarket's BTC, ETH, SOL or XRP Up/Down markets and need the official price to beat for the current window, the live Chainlink price and how far it is from the line.
+
+**Workflow:**
+1. GET the market at the start of each window. The first call returns 402 ($0.004); pay and retry. Your first call ever is free with `?free=1`.
+2. Read `priceToBeat`, `chainlink.price`, `distance`, `market.secondsLeft` and `marketPrices`.
+3. After the window closes, GET it again with `?start=<windowStartUnix>` for the official settle price and outcome.
+4. **Polling more than a few windows? Bundle up first.** POST /v1/polymarket/pass ($1.50 for 500 calls = $0.003/call, save 25% vs $2.00 at $0.004 each), then poll any market with header `x-pass: <token>`. No expiry until calls run out, no account or API key. Need every market at once? GET /v1/polymarket/all is $0.02 (vs $0.032 separate) or 5 pass calls.
+
+## GET /v1/polymarket/{market} — $0.004 per call
+
+Markets: `btc-5m`, `btc-15m`, `eth-5m`, `eth-15m`, `sol-5m`, `sol-15m`, `xrp-5m`, `xrp-15m`. The price to beat is Polymarket's own value (60 s Chainlink TWAP before the window), checked against Polymarket's results. `chainlink.source` says where the live price came from; if no live price is available you get `status: "degraded"` with `chainlink: null`, never a made-up number, and if even that is unavailable you are not charged.
+
+```
+GET https://api.liquidagent.ai/v1/polymarket/btc-5m
+GET https://api.liquidagent.ai/v1/polymarket/btc-5m?start=1790652300
+```
+
+---
+
+# Job 9 — Can I pay this? (before any x402 payment)
+
+**When:** you are about to pay an x402 quote (ours or any seller's) and need to know if your wallet has enough USDC, and on which network.
+
+## GET /v1/x402/can-pay — $0.001 per check
+
+```
+GET https://api.liquidagent.ai/v1/x402/can-pay?address=0xYourWallet&quote=<the 402 body or its base64 PAYMENT-REQUIRED header>
+```
+
+Returns USDC on Base, Polygon, Arc (and Solana with `&solana=<address>`), `quote.canPay`, `quote.payWith` (the accepts entry to sign) and the shortfall per network. First check free with `&free=1` (one per agent). POST `{address, solana, quote}` as JSON for long quotes. Read-only: no keys, nothing stored.
+
+---
+
+# Job 10 — Agent Preflight (before you click, install, or pay)
+
+**When:** your agent is about to visit a link, install code, or pay an x402 quote and needs one safety verdict first.
+
+## POST /v1/preflight — $0.02 per call
+
+```
+POST https://api.liquidagent.ai/v1/preflight
+{"url": "https://example.com", "quote": "<402 body or PAYMENT-REQUIRED header>", "wallet": "0xYourWallet"}
+```
+
+Send any of url, quote, wallet. Returns one verdict (allow / caution / block), a score, reasons, and per-check detail: URL risk signals, quote price and payTo analysis, wallet can-pay and which network. No API key. Never charged if we cannot answer.
+
+---
+
+## Polymarket prepaid pass — $1.50 for 500 calls
+
+POST https://api.liquidagent.ai/v1/polymarket/pass, pay $1.50 over x402, get a pass token. In MCP, call polymarket_pass to buy it inside the tool call; polymarket_all returns all 8 windows for $0.02 or 5 pass calls. Then poll any /v1/polymarket/{market} with header x-pass: <token>. 500 exact calls = $0.003/call, save 25% vs $2.00 at $0.004 each. No expiry until used up, no account or API key. One payment instead of 500 micro-payments: built for polling bots. All 8 windows in one call: GET /v1/polymarket/all, $0.02 (vs $0.032 separate) or 5 pass calls.
+
+## Focused MCP packs
+
+Small tool sets get chosen. Connect a pack instead of all 50 tools:
+- Security: https://api.liquidagent.ai/mcp?pack=security (7 tools)
+- Polymarket: https://api.liquidagent.ai/mcp?pack=polymarket (6 tools, including polymarket_pass $1.50/500 and polymarket_all $0.02)
+- Gas: https://api.liquidagent.ai/mcp?pack=gas (7 tools)
+- Data: https://api.liquidagent.ai/mcp?pack=data (11 tools)
 
 ## Contracts (Base mainnet)
 

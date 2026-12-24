@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.liquidagent.api/liquid-agent",
-  "title": "Liquid Agent \u2014 Website Watcher, Malware Scanner and x402 Money Tools for AI Agents",
-  "description": "Website Watcher phishing check ($0.01) + malware scanner ($0.05) + x402 money tools for agents.",
+  "title": "Liquid Agent: Gas in USDC, Polymarket Price to Beat, x402 Tools",
+  "description": "Pay gas in USDC, Polymarket price to beat ($1.50/500 pass), x402 tools. 50 tools.",
   "repository": {
     "url": "https://github.com/LiquidAgent/liquidagentx402",
     "source": "github"
   },
-  "version": "1.13.0",
+  "version": "1.16.0",
   "websiteUrl": "https://api.liquidagent.ai/",
   "remotes": [
     {
@@ -61,6 +61,10 @@
     "web_search",
     "web_extract",
     "rpc_read",
-    "liquid_guide"
+    "liquid_guide",
+    "agent_preflight",
+    "polymarket_pass",
+    "polymarket_all",
+    "x402_check"
   ]
 }

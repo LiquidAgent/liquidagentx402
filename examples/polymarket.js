@@ -5,6 +5,9 @@
 //   node examples/polymarket.js --market btc-5m --index           # free: list markets
 //   PRIVATE_KEY=0x... node examples/polymarket.js --market btc-5m   # paid: live window
 //   PRIVATE_KEY=0x... node examples/polymarket.js --market eth-15m --start 1790653500   # paid: a past window's outcome
+//   PRIVATE_KEY=0x... node examples/polymarket.js --buy-pass   # bundle: $1.50 prepaid pass, 500 calls, save 25%
+//   PASS=pm_... node examples/polymarket.js --market btc-5m --pass   # poll with pass (no payment)
+//   PASS=pm_... node examples/polymarket.js --all --pass          # all 8 windows, spends 5 pass calls
 //
 // Markets: btc-5m btc-15m eth-5m eth-15m sol-5m sol-15m xrp-5m xrp-15m
 // Flow (x402 exact, EIP-3009): GET -> 402 with the price -> sign one USDC TransferWithAuthorization on Base -> repeat
@@ -15,16 +18,19 @@ import { randomBytes } from "node:crypto";
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const API = arg("api", "https://api.liquidagent.ai");
 const MARKET = arg("market", "btc-5m"), START = arg("start", "");
-const MAX_ATOMIC = 10_000n; // refuse to pay more than $0.01 per call
-const TREASURY = "0x487b28a4fbba8cf46eb6e1d72e6959202bb75e90"; // the only address this script will pay
+const BUY_PASS = process.argv.includes("--buy-pass");
+const MAX_ATOMIC = BUY_PASS ? 1_500_000n : 10_000n; // refuse to pay more than the quoted job ($0.01/call, $1.50 pass)
+const TREASURY = "0x7475e9e0ee7c0d9f1abcaffb74f5f4e195ef3703"; // the only address this script will pay
 
 if (process.argv.includes("--index")) { console.log(JSON.stringify(await (await fetch(`${API}/v1/polymarket`)).json(), null, 2)); process.exit(0); }
 if (!/^0x[0-9a-fA-F]{64}$/.test(process.env.PRIVATE_KEY || "")) throw new Error("PRIVATE_KEY=0x... required (or use --index)");
 const agent = privateKeyToAccount(process.env.PRIVATE_KEY);
-const url = `${API}/v1/polymarket/${MARKET}${START ? `?start=${START}` : ""}`;
+const url = BUY_PASS ? `${API}/v1/polymarket/pass` : process.argv.includes("--all") ? `${API}/v1/polymarket/all` : `${API}/v1/polymarket/${MARKET}${START ? `?start=${START}` : ""}`;
+if (process.argv.includes("--pass")) { const r = await fetch(url, { headers: { "x-pass": process.env.PASS || "" } }); console.log(r.status, JSON.stringify(await r.json(), null, 2)); process.exit(0); }
 
 // 1. ask: the 402 is the price
-const r1 = await fetch(url);
+const init = BUY_PASS ? { method: "POST", headers: { "content-type": "application/json" }, body: "{}" } : undefined;
+const r1 = await fetch(url, init);
 if (r1.status !== 402) { console.log(r1.status, await r1.text()); process.exit(0); }
 const req = JSON.parse(Buffer.from(r1.headers.get("payment-required"), "base64").toString());
 const a = req.accepts.find((x) => x.network === "eip155:8453");
@@ -42,5 +48,5 @@ const signature = await agent.signTypedData({
 
 // 3. repeat with the payment
 const header = Buffer.from(JSON.stringify({ x402Version: 2, accepted: a, payload: { signature, authorization } })).toString("base64");
-const r2 = await fetch(url, { headers: { "PAYMENT-SIGNATURE": header } });
+const r2 = await fetch(url, { ...init, headers: { ...(init?.headers || {}), "PAYMENT-SIGNATURE": header } });
 console.log(r2.status, JSON.stringify(await r2.json(), null, 2));

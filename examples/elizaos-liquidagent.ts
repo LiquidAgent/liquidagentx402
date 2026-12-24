@@ -5,4 +5,4 @@ export const liquidAgentMcp = {
   transport: "streamable-http",
 };
 // Tools include agent_preflight ($0.02), link_check ($0.01), malware_scan ($0.05),
-// polymarket_price_to_beat ($0.004), gas sponsor, web search, leads, bridge.
+// polymarket_price_to_beat ($0.004), polymarket_pass ($1.50/500 polling bundle), polymarket_all ($0.02), gas sponsor, web search, leads, bridge.
