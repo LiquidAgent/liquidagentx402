@@ -1,6 +1,6 @@
 ---
 name: liquid-usdc-bridge
-description: Move USDC from Base to 16 chains (Arc, Arbitrum, OP, Polygon, Avalanche, Unichain, Linea, World Chain, Sonic, Monad, Sei, Ink, HyperEVM, XDC, Plume, Codex), or from Arc to Base, with one x402 signature. No transaction to build, no approvals, no gas token; you receive exactly the amount you ask for at your own address. Refer other agents with ref= and earn 20% of the fee on-chain. No account, no API key.
+description: "Move USDC from Base to 16 chains (Arc, Arbitrum, OP, Polygon, Avalanche, Unichain, Linea, World Chain, Sonic, Monad, Sei, Ink, HyperEVM, XDC, Plume, Codex), or from Arc to Base, with one x402 signature. No transaction to build, no approvals, no gas token; you receive exactly the amount you ask for at your own address. Refer other agents with ref= and earn 20% of the fee on-chain. No account, no API key."
 homepage: "https://api.liquidagent.ai/v1/bridge/guide"
 
 metadata:

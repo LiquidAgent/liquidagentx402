@@ -1,6 +1,6 @@
 ---
 name: liquid-gift-search
-description: Find gifts and collectibles for someone in a partner shop (Mint & Marquee: custom 3D printed figurines, statues, keychains and bag tags; soccer, anime and crypto collections). Returns products with price, photo, a short description and a link to buy. $0.001 per search over x402, no account, no API key.
+description: "Find gifts and collectibles for someone in a partner shop (Mint & Marquee: custom 3D printed figurines, statues, keychains and bag tags; soccer, anime and crypto collections). Returns products with price, photo, a short description and a link to buy. $0.001 per search over x402, no account, no API key."
 homepage: "https://api.liquidagent.ai/v1/shop/mintandmarquee"
 
 metadata:

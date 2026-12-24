@@ -1,6 +1,6 @@
 ---
 name: liquid-local-leads
-description: Find US local businesses to sell to (dentists, plumbers, HVAC, salons, law firms...) by category and place, with a checked email graded A/B/C, a contact name when the email shows one, phone, a website proven by the business's own phone number, socials and buying signals (no website, booking tool, payment system, hiring). $0.03 per lead over x402, no account, no API key.
+description: "Find US local businesses to sell to (dentists, plumbers, HVAC, salons, law firms...) by category and place, with a checked email graded A/B/C, a contact name when the email shows one, phone, a website proven by the business's own phone number, socials and buying signals (no website, booking tool, payment system, hiring). $0.03 per lead over x402, no account, no API key."
 homepage: "https://api.liquidagent.ai/v1/leads"
 
 metadata:

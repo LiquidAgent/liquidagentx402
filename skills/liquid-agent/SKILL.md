@@ -1,6 +1,6 @@
 ---
 name: liquid-agent
-description: Pay for live API calls in USDC over x402 — sponsor gas, check Polymarket price-to-beat ($1.50 prepaid pass for 500 polling calls), read stock basket signals, find US business leads, check whether a URL is safe, scan code for malware, diagnose, test or audit an API, search the web and read on-chain data, move USDC between chains, search a gift shop. Use when an agent needs to pay for a live API call, sponsor a transaction without holding native gas, check a market price, identify a business, verify code before running it, or move USDC cross-chain.
+description: "Pay for live API calls in USDC over x402 \u2014 sponsor gas, check Polymarket price-to-beat ($1.50 prepaid pass for 500 polling calls), read stock basket signals, find US business leads, check whether a URL is safe, scan code for malware, diagnose, test or audit an API, search the web and read on-chain data, move USDC between chains, search a gift shop. Use when an agent needs to pay for a live API call, sponsor a transaction without holding native gas, check a market price, identify a business, verify code before running it, or move USDC cross-chain."
 ---
 
 # Liquid Agent

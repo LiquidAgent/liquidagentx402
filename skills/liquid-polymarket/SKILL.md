@@ -1,6 +1,6 @@
 ---
 name: liquid-polymarket
-description: The official price to beat for Polymarket's crypto Up/Down markets (BTC, ETH, SOL, XRP on 5m and 15m), live from the start of each window, plus the live Chainlink price, seconds left, token ids and market prices. Polymarket's public API only publishes the price to beat after the window closes. $0.004 per call over x402, or polling bundle: $1.50 prepaid pass for 500 calls (save 25%, no expiry). No account, no API key.
+description: "The official price to beat for Polymarket's crypto Up/Down markets (BTC, ETH, SOL, XRP on 5m and 15m), live from the start of each window, plus the live Chainlink price, seconds left, token ids and market prices. Polymarket's public API only publishes the price to beat after the window closes. $0.004 per call over x402, or polling bundle: $1.50 prepaid pass for 500 calls (save 25%, no expiry). No account, no API key."
 homepage: "https://api.liquidagent.ai/v1/polymarket"
 
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: liquid-chain-tools
-description: Multi-chain transaction and event-log decoding, Base batch preflight, decoded EVM logs, and bulk lead enrichment over x402. No account, no API key, and no transaction signing or broadcasting.
+description: "Multi-chain transaction and event-log decoding, Base batch preflight, decoded EVM logs, and bulk lead enrichment over x402. No account, no API key, and no transaction signing or broadcasting."
 homepage: "https://api.liquidagent.ai"
 
 metadata:
